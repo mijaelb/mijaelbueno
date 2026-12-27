@@ -1,0 +1,162 @@
+/* One dancer, twelve places. On a computer the window with the film stays in the middle of the page; while you scroll, one place melts into the next,
+   and the light of the whole page changes between day and night (stage.js sets the classes light, night and here; a night section keeps the class dark).
+   Layers, from back to front: the places, the big words, the dancers cut out of the same films, the text, the menu. */
+@property --field { syntax: "<color>"; inherits: true; initial-value: #fff; }
+@property --text { syntax: "<color>"; inherits: true; initial-value: #000; }
+@property --word { syntax: "<color>"; inherits: true; initial-value: #000; }   /* named here, these three colours can fade */
+:root { --field: #f6ecdf; --text: #1c1210; --word: #b3141d; --red: #b3141d; background: var(--field); transition: --field .9s, --text .9s, --word .9s; --edge: 3.4vw; --high: 100vh; --wide: 56.25vh; --left: calc(50% - var(--wide) / 2); --spread: calc(var(--wide) * 1.3545); --italic: italic 500 1em/1.1 "Libre Caslon Condensed", Georgia, serif; --roman: 500 1em/1.12 "Libre Caslon Condensed", Georgia, serif; scrollbar-color: color-mix(in srgb, var(--text) 48%, var(--field)) var(--field); }   /* the scrollbar lies on the page itself, by day and by night; 48%: its handle stands out from the page about as clearly as the one a browser draws by itself */
+.night { --field: #1c1210; --text: #e0d6ca; --word: #f6ecdf; }   /* two tones at night as by day: the text a little softer than the words and the facts */
+:root { color-scheme: only light; }   /* the page has its own day and night: a phone that darkens websites by itself leaves these colours alone */
+* { box-sizing: border-box; margin: 0; }
+body { color: var(--text); font: max(clamp(14.5px, 1.6vw, 16px), min(1.16vw, 2.07vh, 30px))/1.6 "Libre Caslon Text", Georgia, serif; letter-spacing: -.008em; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: #b3141d22; }   /* what a finger touches answers in the red of the page, not in the light blue of Android */
+main { overflow-x: clip; }   /* on a phone the films are wider than the window */
+a { color: inherit; text-decoration: underline; text-underline-offset: .22em; }
+.left a, .right a { text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 50%, #0000); }   /* the links in the text; each on its own, because the Safari of 2024 does not take them in one line with underline */
+a:hover { text-decoration-color: currentColor; }
+ul { list-style: none; padding: 0; }
+li + li { margin-top: .3em; }
+p, li { text-wrap: pretty; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+::selection { background: var(--red); color: #fff6ea; }
+
+section { --gap: 26vh; --line: 39vh; --words: 39vh; position: relative; display: grid; grid-template-columns: 1fr 1fr; align-content: start; align-items: first baseline; min-height: 132vh; }   /* the first lines of both columns stand on one line */
+:root:not(.light) section { background: var(--field); color: var(--text); clip-path: inset(0); }   /* without JavaScript every section has its own light and shows its photo only between its own borders */
+.light section > img, .light canvas { opacity: 0; transition: opacity .9s; }
+.light .here > img, .light .here > canvas { opacity: 1; }
+section > img, canvas { position: fixed; top: 0; left: calc(50% - var(--spread) / 2); width: var(--spread); height: var(--high); object-fit: cover; }
+section > img { mask: linear-gradient(90deg, #0000, #000 28% 72%, #0000), linear-gradient(#0000, #000 14% 84%, #0000); mask-composite: intersect; }   /* until the film is there, or where it cannot be shown, the photo melts into the page like this */
+#shows > img { mask-image: linear-gradient(90deg, #0000, #000 28% 72%, #0000), linear-gradient(#0000, #000 14% 84%, #0000 93%); }   /* those who filmed this one wrote their name on the floor below the soles: the photo ends above it, as the light of the film does (data-pool) */
+#top > img { mask: radial-gradient(50% 50% at 50% 57%, #000 38%, #000a 62%, #0003 82%, #0000); }   /* the very first picture is a pool of light from the beginning, like the film */
+section > img, canvas { pointer-events: none; }
+.dancer { z-index: 2; }
+
+/* The two words stand left and right of the dancer (--gap) on one line (--line), as large as the longer one allows (--ems: its width in letters' heights) */
+.words { position: relative; z-index: 1; grid-column: 1 / -1; display: grid; grid-template-columns: 1fr var(--gap) 1fr; height: var(--words); padding: var(--line) var(--edge) 0; font: var(--italic); font-size: min(27vh, (50vw - var(--gap) / 2 - var(--edge)) / var(--ems, 3)); line-height: 0; top: -.07em; color: var(--word); pointer-events: none; }
+.words span { white-space: nowrap; }
+.words span:first-child { justify-self: end; }
+.words span:last-child { justify-self: start; grid-column: 3; }
+.words .w::first-letter { letter-spacing: .03em; }   /* a W would run into the next letter */
+
+.left, .right { position: relative; z-index: 3; padding: 18vh var(--edge) 24vh; pointer-events: none; }   /* below their empty edges lies the name of the place, a button */
+.left > *, .right > * { pointer-events: auto; }
+.left *, .right * { scroll-margin: 12vh 0 5vh; }   /* who walks through the page with the Tab key finds nothing under the menu or at the edge */
+.left { padding-right: calc(var(--wide) / 2 + 4vw); }
+.right { padding-left: calc(var(--wide) / 2 + 3vw); }
+#about .right { align-self: start; }   /* a picture has no line to stand on */
+.left > * + *, .right > * + * { margin-top: 1em; }   /* of its own size: so a heading keeps more air above than below */
+.right > * + h3 { margin-top: 1.4em; }
+/* One family in three cuts. The condensed italic dances: the big words, the headings, the dances themselves, the ways to other places. The condensed roman speaks: first sentences, dates, prizes, buttons.
+   The text cut is for reading. Above the text stand only three sizes: 1.2 for facts and buttons, 1.7 for headings, 2.2 for first sentences and the names of the dances. */
+h3, .names, .doors a, summary, header b { font: var(--italic); }
+.lead, b, .button { font: var(--roman); }
+.lead, .names { font-size: min(2.2em, 2.38vw); }
+.lead { font-weight: 400; }
+.lead, h3, summary { text-wrap: balance; }
+h3, .doors a, summary { font-size: min(1.7em, 2.1vw); }
+h3 span { margin-left: -.07em; }   /* the italic sets its apostrophe too far from the letter before it */
+b, .button { font-size: 1.2em; word-spacing: .1em; }
+b { font-weight: 600; white-space: nowrap; }
+b, .names { color: var(--word); }
+section:is(.night, .dark) b { font-weight: 500; }   /* light letters on a dark ground look heavier than they are. Of the section, not of the light: so no line breaks anew while the light changes */
+.right > .note { font-size: .84em; opacity: .8; margin-top: 2em; }
+.button { display: inline-block; background: var(--red); color: #fff6ea; text-decoration: none; padding: .64em 1.1em .68em; transition: background .2s; }
+.button:hover { background: #8f0d16; }
+p:has(> .button) { margin-top: 1.4em; }
+.list { display: grid; grid-template-columns: max-content 1fr; column-gap: 1em; }   /* the first column is as wide as its longest name */
+.list li { grid-column: 1 / -1; display: grid; grid-template-columns: 5.7em 1fr; grid-template-columns: subgrid; align-items: baseline; }
+.list li { margin: 0; padding: .42em 0; }
+:is(.list, .doors) li + li { border-top: 1px solid color-mix(in srgb, currentColor 28%, #0000); }   /* only between two rows, so a list has no edge either */
+.stars li { position: relative; padding-left: 2.6em; line-height: 1.4; }   /* a golden star for a first prize, a silver one for a second */
+.stars li + li { margin-top: .6em; }
+.stars b { display: block; }
+.stars li::before { content: ""; position: absolute; left: 0; top: .04em; width: 1.8em; height: 1.8em; background: linear-gradient(150deg, #ffeaa8, #d9a93c 52%, #a4741d); clip-path: polygon(50% 0, 62% 36%, 100% 36%, 69% 58%, 81% 95%, 50% 72%, 19% 95%, 31% 58%, 0 36%, 38% 36%); }
+.stars .silver::before { background: linear-gradient(150deg, #fff, #b9bbc2 52%, #83858d); }
+.doors li { margin: 0; }
+.doors a, summary { display: block; color: var(--word); text-decoration: none; padding: .32em 0 .4em; cursor: pointer; }
+:is(.doors a, summary):hover { color: var(--text); }
+summary::after { content: " +"; }
+[open] > summary::after { content: " –"; }
+summary::-webkit-details-marker { display: none; }
+details p { padding-bottom: .8em; }
+/* Where I dance: two lists with the same first column, and beside them, under the text, the pictures from Instagram; on a phone these follow after the lists */
+#places { grid-template-rows: auto auto 1fr; }
+#places .right { grid-row: span 2; }
+#places .list { grid-template-columns: 6.1em 1fr; column-gap: .6em; container-type: inline-size; }
+#places .list span { grid-column: 2; padding-left: 1em; text-indent: -1em; }   /* every festival is a line of its own; where one is too long, the rest of it stands a little further in */
+@container (max-width: 20.4em) { #places .list :is(li, b, span) { display: block; } }   /* in a narrow column the country stands above its festivals */
+.left:has(~ .left) { padding-bottom: 1em; }
+.right + .left { padding-top: 0; }
+/* The photos have no edges, they end in the colour of the page (tools/photo.py); so they may reach a little beyond their column, and into each other */
+.photo { display: block; width: calc(100% + 4vw); max-width: none; height: auto; margin: 0 -2vw; }
+#company .photo { max-width: 57vh; }   /* in a low window this photo and the pictures from Instagram are no larger than the dancer */
+.photos { display: grid; grid-template-columns: 1fr 1fr; align-items: end; max-width: 48vh; }
+.photos img { display: block; width: 116%; height: auto; margin: 0 -8%; }
+.photos :first-child { grid-column: 1 / -1; }
+.photos :first-child img { width: 100%; margin: 0; }
+.photos a { position: relative; }
+.photos a::after { content: ""; position: absolute; left: 50%; bottom: 1em; translate: -50%; width: .8em; height: .8em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }   /* they lead to films */
+
+header { position: fixed; z-index: 4; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: baseline; pointer-events: none; font-size: min(1em, (50vw - var(--wide) / 2) / 19); background: linear-gradient(var(--field) 75%, #0000); }
+@supports (color: rgb(from red r g b / 0)) { header { background: linear-gradient(var(--field) 75%, rgb(from var(--field) r g b / 0)); } }   /* the same fade, ending in the page's own colour: an older build of Safari's engine mixed grey into the line above */
+header > * { width: var(--left); padding: 2vh var(--edge) 4vh; display: flex; align-items: baseline; gap: 1.3em; }
+header > :last-child { justify-content: end; padding-left: 0; }
+header a { pointer-events: auto; text-decoration: none; white-space: nowrap; }
+header a:not(.button):is(:hover, [aria-current]) { text-decoration: underline; }
+header .button { padding: .36em .85em .42em; margin-block: -.42em; }
+header b { font-size: 1.4em; }
+header i { font-style: normal; display: inline-block; text-decoration: inherit; }
+/* the name of the place stands small under the dancer's feet and appears when its section has arrived; it is also the button that stops all films */
+.where { position: fixed; z-index: 3; opacity: calc(var(--near, 1) * .85); pointer-events: var(--hand, auto); transition: opacity .9s; left: 50%; bottom: .9vh; translate: -50%; white-space: nowrap; border: 0; background: none; color: inherit; font: inherit; font-size: .84em; line-height: 1; padding: .7em .8em; cursor: pointer; }
+.where::before { content: ""; display: inline-block; width: .7em; height: .7em; margin-right: .65em; background: linear-gradient(90deg, currentColor 34%, #0000 0 66%, currentColor 0); }
+.light section:not(.here), .passing section { --near: 0; --hand: none; }   /* all names lie in one place, only the one of this section can be touched; it goes while two big words pass */
+.where:is(:focus-visible, :hover) { opacity: 1; }
+.still .where::before { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+
+#write { --words: 29vh; min-height: 100vh; }   /* all of it stands in one window */
+#write .left, #write .right { padding-block: 10vh 3vh; }
+#letter { scroll-margin-top: var(--words); }
+
+/* A group needs the whole width: its film fills the window and moves up together with the text, so the group goes on dancing above it */
+.wide { --words: 100vh; }
+.wide .left, .wide .right { padding-block: 1vh 24vh; }
+.wide > img, .wide canvas { position: absolute; left: 0; width: 100%; object-position: 40% 82%; mask: none; }
+.wide .where { position: absolute; bottom: calc(100% - 99vh); }
+:where(#groups) .words { display: flex; justify-content: center; gap: .26em; font-size: min(21vh, 13vw); }   /* nobody dances between these two words, so they stand together above the group; :where, so that the upright windows below have the last word */
+::view-transition-group(*) { animation-duration: .5s; }   /* a link inside the page: one place melts into the other */
+
+@media (max-aspect-ratio: 7/5), (max-width: 800px) {   /* upright and small windows: one word stands above the head, one hangs over the lower edge of the film, the text follows below */
+  :root { --edge: clamp(18px, 5vw, 44px); --room: min(100vw, 60svh); --wide: min(100vw, 47svh); --high: calc(var(--wide) * 1.778); --left: calc(50vw - var(--room) / 2); --side: calc(50vw - max(var(--room), min(100vw, 38rem)) / 2 + var(--edge)); }   /* the words may be wider (--room) than the middle of the film */
+  body { font-size: max(min(4.4vw, 17px), min(2.2vw, 21px)); }
+  section, #write { display: flex; flex-direction: column; align-items: stretch; min-height: 0; }
+  section > img, canvas { position: absolute; object-position: 40% 82%; }   /* here the film moves with the page, so no text cuts through a dancer */
+  .place, .wide > img, .wide .place { mask: linear-gradient(#0000, #000 14% 84%, #0000); }
+  .words { display: flex; flex-direction: column; justify-content: space-between; height: calc(var(--high) + .58em); padding: .52em calc(var(--left) + var(--edge)) .64em; font-size: calc(min(24svh, (100vw - 2 * (var(--left) + var(--edge))) / var(--ems, 3)) * .95); }
+  #top .words { padding-top: calc(50px + .52em); }   /* here the menu stands above it */
+  .words span:first-child { align-self: start; }
+  .words span:last-child { align-self: end; }
+  .words .a { margin-left: .06em; }   /* the foot of an italic A or M begins left of its box, the head of an l ends right of it: a little room, so that no word touches the edge of a phone */
+  .words .l { margin-right: .05em; }
+  .where, .wide .where { position: relative; left: 0; bottom: 0; translate: 0; padding: .7em var(--side) .6em; text-align: start; opacity: 1; pointer-events: auto; }
+  .lead, .names { font-size: 1.95em; }
+  h3, .doors a, summary { font-size: 1.7em; }
+  .stars li + li { margin-top: .9em; }
+  .left, .right, .wide .left, .wide .right, #write .left, #write .right { padding: .8em var(--side) 1.1em; }
+  .right, .right + .left, .wide .right, #write .right { padding-bottom: 3.4em; }
+  .right:has(+ .left) { padding-bottom: 1.6em; }
+  .right > h3:first-child { margin-top: .7em; }
+  #about .right { align-self: auto; }   /* as wide as its section from the start, so nothing moves when the portrait arrives */
+  #about .photo { max-width: 840px; }   /* and in a very large upright window the portrait is no larger than its file */
+  .wide { --wide: 100vw; --high: min(80svh, 92vw); --left: 0px; --sky: clamp(0px, var(--high) * 1.46 - var(--wide), var(--high) * .26); }   /* the whole group, with room for one word above and one below */
+  .wide > img, .wide canvas { left: var(--left); width: var(--wide); top: var(--sky); height: calc(var(--high) - var(--sky)); }
+  #company .photo, .photos { max-width: none; }
+  #letter { scroll-margin-top: 30svh; }
+  #write .right p > a { display: inline-block; padding-block: .3em; }   /* room for a finger */
+  header { font-size: .92em; padding: 0 var(--side); gap: 2.6vw; transition: translate .3s; }   /* on a phone the menu comes when you scroll up */
+  html:not(.up) header:not(:focus-within) { translate: 0 -110%; }
+  header > *, header > :last-child { width: auto; flex: 1 auto; justify-content: space-between; gap: inherit; padding: .6em 0 1.6em; }   /* its five words stand at equal distances between the edges of the text: the room that is left goes one part behind the first word and three parts between the other four */
+  header > :last-child { flex-grow: 3; }
+  .start header { background: none; }
+  header b:first-child, header span, header .more { display: none; }
+  header i::first-letter { text-transform: uppercase; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
