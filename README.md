@@ -1,6 +1,6 @@
 # mijaelbueno.com
 
-The website of Mijael Bueno, dancer, teacher and choreographer of Cuban dances. Plain HTML, CSS and JavaScript, no libraries and nothing to build: whatever is on `main` is the website.
+The website of Mijael Bueno, dancer, teacher and choreographer of Cuban and Latin American dances. Plain HTML, CSS and JavaScript, no libraries and nothing to build: whatever is on `main` is the website.
 
 | File | What it holds |
 |---|---|
